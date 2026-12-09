@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Gym - Member Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">FitTrack <span>Member</span></div>
+      <ul class="nav-links">
+        <li><button class="active" data-tab="tab-m-overview">My Overview</button></li>
+        <li><button data-tab="tab-m-workouts">My Workouts</button></li>
+        <li><button data-tab="tab-m-fees">My Fees &amp; Reminders</button></li>
+        <li><button data-tab="tab-m-attendance">My Attendance</button></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h1>Member Portal</h1>
+        <div class="user-pill" id="memberNamePill">Member</div>
+      </div>
+
+      <section id="tab-m-overview" class="tab-section">
+        <div id="memberExpiryAlert" class="alert alert-danger" style="display:none;"></div>
+        <div class="stats-grid" id="memberStats"></div>
+        <div class="card">
+          <div class="card-header">
+            <h2>My Membership Summary</h2>
+            <button class="btn btn-primary no-print" onclick="window.print()">Print Summary</button>
+          </div>
+          <div id="memberProfileBox"></div>
+        </div>
+      </section>
+
+      <section id="tab-m-workouts" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2>My Workout Plan</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Title</th><th>Schedule</th><th>Exercises</th></tr></thead>
+              <tbody id="mWorkoutsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-m-fees" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2>My Fee Payments</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Amount</th><th>Date</th><th>Method</th><th>Note</th></tr></thead>
+              <tbody id="mPaymentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>My Fee Reminders</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Due Date</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody id="mRemindersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-m-attendance" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2>My Attendance History</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="mAttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const session = requireRole("member");
+    if (session) {
+      document.getElementById("memberNamePill").textContent = session.name;
+      setupTabs();
+      renderMemberPortal();
+    }
+
+    function renderMemberPortal() {
+      const data = getData();
+      const me = data.members.find((m) => m.name === session.name) || data.members[0];
+      const flag = getMembershipFlag(me.expiryDate);
+
+      if (flag.isExpired) {
+        const alertBox = document.getElementById("memberExpiryAlert");
+        alertBox.style.display = "block";
+        alertBox.textContent = "Your membership has expired! Please contact the gym owner to renew.";
+      }
+
+      const myWorkouts = data.workouts.filter((w) => w.memberName === me.name);
+      const myPayments = data.payments.filter((p) => p.memberName === me.name);
+      const myReminders = data.reminders.filter((r) => r.memberName === me.name);
+      const myAtt = data.attendance.filter((a) => a.memberName === me.name);
+
+      document.getElementById("memberStats").innerHTML = `
+        <div class="stat-card"><div class="label">Current Plan</div><div class="value">${me.plan}</div></div>
+        <div class="stat-card"><div class="label">Expiry Date</div><div class="value">${me.expiryDate}</div></div>
+        <div class="stat-card"><div class="label">Days Present</div><div class="value">${myAtt.filter((a) => a.status === "Present").length}</div></div>
+      `;
+
+      document.getElementById("memberProfileBox").innerHTML = `
+        <p><strong>Name:</strong> ${me.name}</p>
+        <p><strong>Phone:</strong> ${me.phone}</p>
+        <p><strong>Status:</strong> <span class="badge ${flag.badge}">${flag.label}</span></p>
+      `;
+
+      document.getElementById("mWorkoutsBody").innerHTML = myWorkouts.map((w) =>
+        `<tr><td>${w.title}</td><td>${w.schedule}</td><td>${w.exercises}</td></tr>`
+      ).join("") || "<tr><td colspan='3'>No workout plan assigned yet.</td></tr>";
+
+      document.getElementById("mPaymentsBody").innerHTML = myPayments.map((p) =>
+        `<tr><td>PKR ${p.amount}</td><td>${p.date}</td><td>${p.method}</td><td>${p.note || ""}</td></tr>`
+      ).join("") || "<tr><td colspan='4'>No payments recorded.</td></tr>";
+
+      document.getElementById("mRemindersBody").innerHTML = myReminders.map((r) =>
+        `<tr><td>${r.dueDate}</td><td>PKR ${r.amount}</td><td><span class="badge badge-warning">${r.status}</span></td></tr>`
+      ).join("") || "<tr><td colspan='3'>No pending reminders.</td></tr>";
+
+      document.getElementById("mAttBody").innerHTML = myAtt.map((a) =>
+        `<tr><td>${a.date}</td><td><span class="badge ${a.status === "Present" ? "badge-success" : "badge-danger"}">${a.status}</span></td></tr>`
+      ).join("") || "<tr><td colspan='2'>No attendance records yet.</td></tr>";
+    }
+  </script>
+</body>
+</html>

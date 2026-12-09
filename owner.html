@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Gym - Owner Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">FitTrack <span>Owner</span></div>
+      <ul class="nav-links">
+        <li><button class="active" data-tab="tab-dashboard">Dashboard &amp; Report</button></li>
+        <li><button data-tab="tab-members">Members</button></li>
+        <li><button data-tab="tab-plans">Plans</button></li>
+        <li><button data-tab="tab-payments">Payments (Fees)</button></li>
+        <li><button data-tab="tab-attendance">Attendance</button></li>
+        <li><button data-tab="tab-workouts">Workout Plans</button></li>
+        <li><button data-tab="tab-reminders">Fee Reminders</button></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h1>Owner Control Panel</h1>
+        <div class="user-pill" id="ownerNamePill">Owner</div>
+      </div>
+
+      <!-- 1. DASHBOARD & PRINTABLE REPORT -->
+      <section id="tab-dashboard" class="tab-section">
+        <div id="expiryAlertBanner" class="alert alert-danger" style="display:none;"></div>
+
+        <div class="stats-grid" id="ownerStats"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Printable Summary Report</h2>
+            <button class="btn btn-primary no-print" onclick="window.print()">Print Report</button>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+            Overview of all members, membership expiry flags, and recent fee payments.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Plan</th>
+                  <th>Fee (PKR)</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MEMBERS (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-members" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="memberFormTitle">Add Member</h2>
+          </div>
+          <form id="memberForm" class="form-grid">
+            <input type="hidden" id="memberEditId" />
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="mName" required />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="mPhone" required />
+            </div>
+            <div class="form-group">
+              <label>Plan</label>
+              <select id="mPlan" required></select>
+            </div>
+            <div class="form-group">
+              <label>Fee (PKR)</label>
+              <input type="number" id="mFee" required />
+            </div>
+            <div class="form-group">
+              <label>Expiry Date</label>
+              <input type="date" id="mExpiry" required />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Member</button>
+                <button type="button" id="memberCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelMemberEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchMembers" class="search-input" placeholder="Search members by name, phone, or plan..." oninput="renderMembers()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Plan</th>
+                  <th>Fee</th>
+                  <th>Expiry</th>
+                  <th>Flag</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PLANS (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-plans" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 id="planFormTitle">Add Membership Plan</h2></div>
+          <form id="planForm" class="form-grid">
+            <input type="hidden" id="planEditId" />
+            <div class="form-group"><label>Plan Name</label><input type="text" id="pName" required /></div>
+            <div class="form-group"><label>Duration (Days)</label><input type="number" id="pDuration" required /></div>
+            <div class="form-group"><label>Price (PKR)</label><input type="number" id="pPrice" required /></div>
+            <div class="form-group"><label>Goal / Details</label><input type="text" id="pGoal" required /></div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Plan</button>
+                <button type="button" id="planCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelPlanEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchPlans" class="search-input" placeholder="Search plans..." oninput="renderPlans()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Plan</th><th>Duration</th><th>Price</th><th>Goal</th><th class="no-print">Actions</th></tr></thead>
+              <tbody id="plansTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PAYMENTS (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-payments" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 id="paymentFormTitle">Record Fee Payment</h2></div>
+          <form id="paymentForm" class="form-grid">
+            <input type="hidden" id="paymentEditId" />
+            <div class="form-group"><label>Member Name</label><input type="text" id="payMember" required /></div>
+            <div class="form-group"><label>Amount (PKR)</label><input type="number" id="payAmount" required /></div>
+            <div class="form-group"><label>Date</label><input type="date" id="payDate" required /></div>
+            <div class="form-group">
+              <label>Method</label>
+              <select id="payMethod"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
+            </div>
+            <div class="form-group"><label>Note</label><input type="text" id="payNote" /></div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Payment</button>
+                <button type="button" id="paymentCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelPaymentEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchPayments" class="search-input" placeholder="Search payments by member or method..." oninput="renderPayments()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Amount</th><th>Date</th><th>Method</th><th>Note</th><th class="no-print">Actions</th></tr></thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ATTENDANCE (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-attendance" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 id="attFormTitle">Mark Attendance</h2></div>
+          <form id="attForm" class="form-grid">
+            <input type="hidden" id="attEditId" />
+            <div class="form-group"><label>Member Name</label><input type="text" id="attMember" required /></div>
+            <div class="form-group"><label>Date</label><input type="date" id="attDate" required /></div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="attStatus"><option>Present</option><option>Absent</option></select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Attendance</button>
+                <button type="button" id="attCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelAttEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchAttendance" class="search-input" placeholder="Search attendance by member or date..." oninput="renderAttendance()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Date</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. WORKOUT PLANS (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-workouts" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 id="workoutFormTitle">Add Workout Plan</h2></div>
+          <form id="workoutForm" class="form-grid">
+            <input type="hidden" id="workoutEditId" />
+            <div class="form-group"><label>Member Name</label><input type="text" id="wMember" required /></div>
+            <div class="form-group"><label>Plan Title</label><input type="text" id="wTitle" required /></div>
+            <div class="form-group"><label>Schedule</label><input type="text" id="wSchedule" placeholder="e.g. Mon / Wed / Fri" required /></div>
+            <div class="form-group"><label>Exercises</label><input type="text" id="wExercises" required /></div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Workout</button>
+                <button type="button" id="workoutCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelWorkoutEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchWorkouts" class="search-input" placeholder="Search workout plans..." oninput="renderWorkouts()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Title</th><th>Schedule</th><th>Exercises</th><th class="no-print">Actions</th></tr></thead>
+              <tbody id="workoutsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FEE REMINDERS (ADD, EDIT, DELETE, SEARCH) -->
+      <section id="tab-reminders" class="tab-section" style="display:none;">
+        <div class="card">
+          <div class="card-header"><h2 id="reminderFormTitle">Add Fee Reminder</h2></div>
+          <form id="reminderForm" class="form-grid">
+            <input type="hidden" id="reminderEditId" />
+            <div class="form-group"><label>Member Name</label><input type="text" id="rMember" required /></div>
+            <div class="form-group"><label>Due Date</label><input type="date" id="rDueDate" required /></div>
+            <div class="form-group"><label>Amount (PKR)</label><input type="number" id="rAmount" required /></div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="rStatus"><option>Due Soon</option><option>Overdue</option><option>Paid</option></select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <div style="display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary">Save Reminder</button>
+                <button type="button" id="reminderCancelBtn" class="btn btn-secondary" style="display:none;" onclick="cancelReminderEdit()">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="searchReminders" class="search-input" placeholder="Search reminders..." oninput="renderReminders()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Due Date</th><th>Amount</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+              <tbody id="remindersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const FORM_CONFIG = {
+      members: { formId: "memberForm", editId: "memberEditId", titleId: "memberFormTitle", defaultTitle: "Add Member", cancelBtnId: "memberCancelBtn" },
+      plans: { formId: "planForm", editId: "planEditId", titleId: "planFormTitle", defaultTitle: "Add Membership Plan", cancelBtnId: "planCancelBtn" },
+      payments: { formId: "paymentForm", editId: "paymentEditId", titleId: "paymentFormTitle", defaultTitle: "Record Fee Payment", cancelBtnId: "paymentCancelBtn" },
+      attendance: { formId: "attForm", editId: "attEditId", titleId: "attFormTitle", defaultTitle: "Mark Attendance", cancelBtnId: "attCancelBtn" },
+      workouts: { formId: "workoutForm", editId: "workoutEditId", titleId: "workoutFormTitle", defaultTitle: "Add Workout Plan", cancelBtnId: "workoutCancelBtn" },
+      reminders: { formId: "reminderForm", editId: "reminderEditId", titleId: "reminderFormTitle", defaultTitle: "Add Fee Reminder", cancelBtnId: "reminderCancelBtn" }
+    };
+
+    function resetEditForm(collection) {
+      const cfg = FORM_CONFIG[collection];
+      if (!cfg) return;
+      document.getElementById(cfg.formId).reset();
+      document.getElementById(cfg.editId).value = "";
+      document.getElementById(cfg.titleId).textContent = cfg.defaultTitle;
+      document.getElementById(cfg.cancelBtnId).style.display = "none";
+      if (collection === "members") {
+        populatePlanDropdown();
+        syncMemberFeeFromPlan();
+      }
+    }
+
+    function cancelMemberEdit() { resetEditForm("members"); }
+    function cancelPlanEdit() { resetEditForm("plans"); }
+    function cancelPaymentEdit() { resetEditForm("payments"); }
+    function cancelAttEdit() { resetEditForm("attendance"); }
+    function cancelWorkoutEdit() { resetEditForm("workouts"); }
+    function cancelReminderEdit() { resetEditForm("reminders"); }
+
+    const session = requireRole("owner");
+    if (session) {
+      document.getElementById("ownerNamePill").textContent = session.name;
+      setupTabs();
+      (async () => {
+        await ensureSeedData();
+        renderAllOwner();
+        syncMemberFeeFromPlan();
+      })();
+    }
+
+    function renderAllOwner() {
+      renderDashboard();
+      populatePlanDropdown();
+      renderMembers();
+      renderPlans();
+      renderPayments();
+      renderAttendance();
+      renderWorkouts();
+      renderReminders();
+    }
+
+    function renderDashboard() {
+      const data = getData();
+      const totalMembers = data.members.length;
+      const expiredMembers = data.members.filter((m) => getMembershipFlag(m.expiryDate).isExpired);
+      const totalRevenue = data.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+      const todayPresent = data.attendance.filter((a) => a.date === todayISO() && a.status === "Present").length;
+
+      const banner = document.getElementById("expiryAlertBanner");
+      if (expiredMembers.length > 0) {
+        banner.style.display = "block";
+        banner.textContent = `Alert: ${expiredMembers.length} membership(s) have expired (${expiredMembers.map((m) => m.name).join(", ")}). Please follow up or renew.`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      document.getElementById("ownerStats").innerHTML = `
+        <div class="stat-card"><div class="label">Total Members</div><div class="value">${totalMembers}</div></div>
+        <div class="stat-card danger"><div class="label">Expired Memberships</div><div class="value">${expiredMembers.length}</div></div>
+        <div class="stat-card success"><div class="label">Total Revenue</div><div class="value">PKR ${totalRevenue.toLocaleString()}</div></div>
+        <div class="stat-card"><div class="label">Present Today</div><div class="value">${todayPresent}</div></div>
+      `;
+
+      document.getElementById("reportTableBody").innerHTML = data.members.map((m) => {
+        const flag = getMembershipFlag(m.expiryDate);
+        return `<tr class="${flag.isExpired ? "expired-row" : ""}">
+          <td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.plan)}</td><td>${Number(m.fee).toLocaleString()}</td>
+          <td>${escapeHtml(m.expiryDate)}</td><td><span class="badge ${flag.badge}">${escapeHtml(flag.label)}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function populatePlanDropdown(selectedPlan = null) {
+      const data = getData();
+      const select = document.getElementById("mPlan");
+      const currentValue = selectedPlan ?? select.value;
+      let optionsHtml = data.plans
+        .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+        .join("");
+      if (currentValue && !data.plans.some((p) => p.name === currentValue)) {
+        optionsHtml += `<option value="${escapeHtml(currentValue)}">${escapeHtml(currentValue)} (Archived)</option>`;
+      }
+      select.innerHTML = optionsHtml;
+      if (currentValue) select.value = currentValue;
+    }
+
+    function syncMemberFeeFromPlan() {
+      const selectedPlan = document.getElementById("mPlan").value;
+      const plan = getData().plans.find((p) => p.name === selectedPlan);
+      if (plan && !document.getElementById("memberEditId").value) {
+        document.getElementById("mFee").value = plan.price;
+      }
+    }
+
+    document.getElementById("mPlan").addEventListener("change", () => {
+      const selectedPlan = document.getElementById("mPlan").value;
+      const plan = getData().plans.find((p) => p.name === selectedPlan);
+      if (plan) document.getElementById("mFee").value = plan.price;
+    });
+
+    // --- MEMBERS CRUD ---
+    function renderMembers() {
+      const q = document.getElementById("searchMembers").value.toLowerCase();
+      const rows = getData().members.filter((m) =>
+        m.name.toLowerCase().includes(q) || m.phone.toLowerCase().includes(q) || m.plan.toLowerCase().includes(q)
+      );
+      document.getElementById("membersTableBody").innerHTML = rows.map((m) => {
+        const flag = getMembershipFlag(m.expiryDate);
+        return `<tr class="${flag.isExpired ? "expired-row" : ""}">
+          <td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.phone)}</td><td>${escapeHtml(m.plan)}</td><td>${Number(m.fee)}</td><td>${escapeHtml(m.expiryDate)}</td>
+          <td><span class="badge ${flag.badge}">${escapeHtml(flag.label)}</span></td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editMember(${Number(m.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('members', ${Number(m.id)})">Delete</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("memberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("memberEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById("mName").value.trim(),
+        phone: document.getElementById("mPhone").value.trim(),
+        plan: document.getElementById("mPlan").value,
+        fee: Number(document.getElementById("mFee").value),
+        expiryDate: document.getElementById("mExpiry").value
+      };
+      if (id) data.members = data.members.map((m) => (m.id === Number(id) ? item : m));
+      else data.members.unshift(item);
+      saveData(data);
+      resetEditForm("members");
+      renderAllOwner();
+      syncMemberFeeFromPlan();
+    });
+
+    function editMember(id) {
+      const m = getData().members.find((x) => x.id === id);
+      if (!m) return;
+      document.getElementById("memberEditId").value = m.id;
+      document.getElementById("mName").value = m.name;
+      document.getElementById("mPhone").value = m.phone;
+      populatePlanDropdown(m.plan);
+      document.getElementById("mFee").value = m.fee;
+      document.getElementById("mExpiry").value = m.expiryDate;
+      document.getElementById("memberFormTitle").textContent = "Edit Member";
+      document.getElementById("memberCancelBtn").style.display = "inline-block";
+    }
+
+    // --- PLANS CRUD ---
+    function renderPlans() {
+      const q = document.getElementById("searchPlans").value.toLowerCase();
+      const rows = getData().plans.filter((p) => p.name.toLowerCase().includes(q) || p.goal.toLowerCase().includes(q));
+      document.getElementById("plansTableBody").innerHTML = rows.map((p) => `
+        <tr>
+          <td>${escapeHtml(p.name)}</td><td>${Number(p.durationDays)} days</td><td>PKR ${Number(p.price)}</td><td>${escapeHtml(p.goal)}</td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editPlan(${Number(p.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('plans', ${Number(p.id)})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("planForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("planEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        name: document.getElementById("pName").value.trim(),
+        durationDays: Number(document.getElementById("pDuration").value),
+        price: Number(document.getElementById("pPrice").value),
+        goal: document.getElementById("pGoal").value.trim()
+      };
+      if (id) data.plans = data.plans.map((p) => (p.id === Number(id) ? item : p));
+      else data.plans.unshift(item);
+      saveData(data);
+      resetEditForm("plans");
+      renderAllOwner();
+    });
+
+    function editPlan(id) {
+      const p = getData().plans.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("planEditId").value = p.id;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pDuration").value = p.durationDays;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pGoal").value = p.goal;
+      document.getElementById("planFormTitle").textContent = "Edit Plan";
+      document.getElementById("planCancelBtn").style.display = "inline-block";
+    }
+
+    // --- PAYMENTS CRUD ---
+    function renderPayments() {
+      const q = document.getElementById("searchPayments").value.toLowerCase();
+      const rows = getData().payments.filter((p) => p.memberName.toLowerCase().includes(q) || p.method.toLowerCase().includes(q));
+      document.getElementById("paymentsTableBody").innerHTML = rows.map((p) => `
+        <tr>
+          <td>${escapeHtml(p.memberName)}</td><td>PKR ${Number(p.amount)}</td><td>${escapeHtml(p.date)}</td><td>${escapeHtml(p.method)}</td><td>${escapeHtml(p.note || "")}</td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editPayment(${Number(p.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('payments', ${Number(p.id)})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("paymentEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        memberName: document.getElementById("payMember").value.trim(),
+        amount: Number(document.getElementById("payAmount").value),
+        date: document.getElementById("payDate").value,
+        method: document.getElementById("payMethod").value,
+        note: document.getElementById("payNote").value.trim()
+      };
+      if (id) data.payments = data.payments.map((p) => (p.id === Number(id) ? item : p));
+      else data.payments.unshift(item);
+      saveData(data);
+      resetEditForm("payments");
+      renderAllOwner();
+    });
+
+    function editPayment(id) {
+      const p = getData().payments.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("paymentEditId").value = p.id;
+      document.getElementById("payMember").value = p.memberName;
+      document.getElementById("payAmount").value = p.amount;
+      document.getElementById("payDate").value = p.date;
+      document.getElementById("payMethod").value = p.method;
+      document.getElementById("payNote").value = p.note || "";
+      document.getElementById("paymentFormTitle").textContent = "Edit Payment";
+      document.getElementById("paymentCancelBtn").style.display = "inline-block";
+    }
+
+    // --- ATTENDANCE CRUD ---
+    function renderAttendance() {
+      const q = document.getElementById("searchAttendance").value.toLowerCase();
+      const rows = getData().attendance.filter((a) =>
+        a.memberName.toLowerCase().includes(q) || a.date.includes(q) || a.status.toLowerCase().includes(q)
+      );
+      document.getElementById("attendanceTableBody").innerHTML = rows.map((a) => `
+        <tr>
+          <td>${escapeHtml(a.memberName)}</td><td>${escapeHtml(a.date)}</td>
+          <td><span class="badge ${a.status === "Present" ? "badge-success" : "badge-danger"}">${escapeHtml(a.status)}</span></td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editAtt(${Number(a.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('attendance', ${Number(a.id)})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("attForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("attEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        memberName: document.getElementById("attMember").value.trim(),
+        date: document.getElementById("attDate").value,
+        status: document.getElementById("attStatus").value
+      };
+      if (id) data.attendance = data.attendance.map((a) => (a.id === Number(id) ? item : a));
+      else data.attendance.unshift(item);
+      saveData(data);
+      resetEditForm("attendance");
+      renderAllOwner();
+    });
+
+    function editAtt(id) {
+      const a = getData().attendance.find((x) => x.id === id);
+      if (!a) return;
+      document.getElementById("attEditId").value = a.id;
+      document.getElementById("attMember").value = a.memberName;
+      document.getElementById("attDate").value = a.date;
+      document.getElementById("attStatus").value = a.status;
+      document.getElementById("attFormTitle").textContent = "Edit Attendance";
+      document.getElementById("attCancelBtn").style.display = "inline-block";
+    }
+
+    // --- WORKOUTS CRUD ---
+    function renderWorkouts() {
+      const q = document.getElementById("searchWorkouts").value.toLowerCase();
+      const rows = getData().workouts.filter((w) => w.memberName.toLowerCase().includes(q) || w.title.toLowerCase().includes(q));
+      document.getElementById("workoutsTableBody").innerHTML = rows.map((w) => `
+        <tr>
+          <td>${escapeHtml(w.memberName)}</td><td>${escapeHtml(w.title)}</td><td>${escapeHtml(w.schedule)}</td><td>${escapeHtml(w.exercises)}</td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editWorkout(${Number(w.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('workouts', ${Number(w.id)})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("workoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("workoutEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        memberName: document.getElementById("wMember").value.trim(),
+        title: document.getElementById("wTitle").value.trim(),
+        schedule: document.getElementById("wSchedule").value.trim(),
+        exercises: document.getElementById("wExercises").value.trim()
+      };
+      if (id) data.workouts = data.workouts.map((w) => (w.id === Number(id) ? item : w));
+      else data.workouts.unshift(item);
+      saveData(data);
+      resetEditForm("workouts");
+      renderAllOwner();
+    });
+
+    function editWorkout(id) {
+      const w = getData().workouts.find((x) => x.id === id);
+      if (!w) return;
+      document.getElementById("workoutEditId").value = w.id;
+      document.getElementById("wMember").value = w.memberName;
+      document.getElementById("wTitle").value = w.title;
+      document.getElementById("wSchedule").value = w.schedule;
+      document.getElementById("wExercises").value = w.exercises;
+      document.getElementById("workoutFormTitle").textContent = "Edit Workout Plan";
+      document.getElementById("workoutCancelBtn").style.display = "inline-block";
+    }
+
+    // --- REMINDERS CRUD ---
+    function renderReminders() {
+      const q = document.getElementById("searchReminders").value.toLowerCase();
+      const rows = getData().reminders.filter((r) => r.memberName.toLowerCase().includes(q) || r.status.toLowerCase().includes(q));
+      document.getElementById("remindersTableBody").innerHTML = rows.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.memberName)}</td><td>${escapeHtml(r.dueDate)}</td><td>PKR ${Number(r.amount)}</td>
+          <td><span class="badge ${r.status === "Paid" ? "badge-success" : r.status === "Overdue" ? "badge-danger" : "badge-warning"}">${escapeHtml(r.status)}</span></td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editReminder(${Number(r.id)})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('reminders', ${Number(r.id)})">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("reminderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = getData();
+      const id = document.getElementById("reminderEditId").value;
+      const item = {
+        id: id ? Number(id) : Date.now(),
+        memberName: document.getElementById("rMember").value.trim(),
+        dueDate: document.getElementById("rDueDate").value,
+        amount: Number(document.getElementById("rAmount").value),
+        status: document.getElementById("rStatus").value
+      };
+      if (id) data.reminders = data.reminders.map((r) => (r.id === Number(id) ? item : r));
+      else data.reminders.unshift(item);
+      saveData(data);
+      resetEditForm("reminders");
+      renderAllOwner();
+    });
+
+    function editReminder(id) {
+      const r = getData().reminders.find((x) => x.id === id);
+      if (!r) return;
+      document.getElementById("reminderEditId").value = r.id;
+      document.getElementById("rMember").value = r.memberName;
+      document.getElementById("rDueDate").value = r.dueDate;
+      document.getElementById("rAmount").value = r.amount;
+      document.getElementById("rStatus").value = r.status;
+      document.getElementById("reminderFormTitle").textContent = "Edit Fee Reminder";
+      document.getElementById("reminderCancelBtn").style.display = "inline-block";
+    }
+
+    function deleteItem(collection, id) {
+      if (!confirm("Delete this record?")) return;
+      const data = getData();
+      data[collection] = data[collection].filter((item) => item.id !== id);
+      saveData(data);
+      const cfg = FORM_CONFIG[collection];
+      if (cfg && Number(document.getElementById(cfg.editId).value) === id) {
+        resetEditForm(collection);
+      }
+      renderAllOwner();
+    }
+  </script>
+</body>
+</html>

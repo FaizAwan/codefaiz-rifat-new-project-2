@@ -1,2 +1,5 @@
-# codefaiz-rifat-new-project-2
-gym and fittness website by Rifat Hafeez
+# gym and fittness website
+
+Built by **Rifat Hafeez** with CodeFaiz Studio.
+
+Live website: https://smartestdeveloper.tech/rifat/new-project-2/

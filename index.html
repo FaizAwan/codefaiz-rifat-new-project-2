@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Gym &amp; Fitness</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .landing-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: #0f172a;
+      color: #f8fafc;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .landing-nav .nav-items {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .landing-nav a {
+      color: #cbd5e1;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .landing-nav a:hover {
+      color: #ffffff;
+    }
+    .hero {
+      position: relative;
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      padding: 3rem 2rem;
+      color: #ffffff;
+      background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.78)),
+                  url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80") center/cover no-repeat;
+    }
+    .hero-content {
+      max-width: 650px;
+    }
+    .hero-content h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+    .hero-content p {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+    .section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+    .section-title {
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+    .section-sub {
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .feature-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+    .feature-card .body {
+      padding: 1.15rem;
+    }
+    .feature-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .landing-footer {
+      background: #0f172a;
+      color: #94a3b8;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="landing-nav">
+    <div class="brand">FitTrack <span>Gym</span></div>
+    <nav class="nav-items">
+      <a href="#programs">Programs</a>
+      <a href="#plans">Plans</a>
+      <a href="login.html" class="btn btn-primary btn-sm" style="color:#fff;">Portal Login</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Train Smarter. Track Every Goal.</h1>
+      <p>
+        Complete gym and fitness management for Owners, Trainers, and Members—memberships,
+        fees, attendance, workout plans, and automated expiry alerts in one place.
+      </p>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a href="login.html" class="btn btn-primary">Sign In to Portal</a>
+        <a href="#plans" class="btn btn-secondary">View Membership Plans</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="programs" class="section">
+    <h2 class="section-title">Facilities &amp; Training</h2>
+    <p class="section-sub">Everything you need for strength, cardio, and guided coaching.</p>
+    <div class="grid-3">
+      <div class="feature-card">
+        <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80" alt="Strength and free weights zone" />
+        <div class="body">
+          <h3>Strength &amp; Free Weights</h3>
+          <p>Full range of dumbbells, barbells, and squat racks for progressive overload.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=800&q=80" alt="Personal trainer coaching a member" />
+        <div class="body">
+          <h3>Personal Coaching</h3>
+          <p>Dedicated trainers assign custom workout plans and track daily attendance.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80" alt="Cardio and functional fitness area" />
+        <div class="body">
+          <h3>Cardio &amp; HIIT Zone</h3>
+          <p>Modern treadmills, kettlebells, and functional training space for fat loss and endurance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans" class="section" style="padding-top: 0;">
+    <h2 class="section-title">Membership Plans</h2>
+    <p class="section-sub">Simple, transparent plans with automatic expiry reminders.</p>
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="label">Silver Monthly (30 Days)</div>
+        <div class="value">PKR 3,500</div>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.5rem;">General Fitness &amp; Cardio access.</p>
+      </div>
+      <div class="stat-card">
+        <div class="label">Gold Monthly (30 Days)</div>
+        <div class="value">PKR 5,000</div>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.5rem;">Strength + Group Classes included.</p>
+      </div>
+      <div class="stat-card">
+        <div class="label">Annual Pro (365 Days)</div>
+        <div class="value">PKR 45,000</div>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.5rem;">Full Access + Personal Trainer.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    &copy; 2026 FitTrack Gym &amp; Fitness System. All rights reserved.
+  </footer>
+</body>
+</html>
